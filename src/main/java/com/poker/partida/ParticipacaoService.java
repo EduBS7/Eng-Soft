@@ -2,6 +2,8 @@ package com.poker.partida;
 
 import com.poker.comum.ApiException;
 import com.poker.jogador.JogadorService;
+import com.poker.partida.evento.EventoPartida;
+import com.poker.partida.evento.NotificadorDePartida;
 import com.poker.rodada.Rodada;
 import com.poker.rodada.RodadaService;
 import org.springframework.http.HttpStatus;
@@ -16,13 +18,16 @@ public class ParticipacaoService {
     private final PartidaService partidaService;
     private final JogadorService jogadorService;
     private final RodadaService rodadaService;
+    private final NotificadorDePartida notificador;
 
     public ParticipacaoService(PartidaService partidaService,
                                JogadorService jogadorService,
-                               RodadaService rodadaService) {
+                               RodadaService rodadaService,
+                               NotificadorDePartida notificador) {
         this.partidaService = partidaService;
         this.jogadorService = jogadorService;
         this.rodadaService = rodadaService;
+        this.notificador = notificador;
     }
 
     /** US10 – Entrada em uma partida. */
@@ -42,6 +47,12 @@ public class ParticipacaoService {
                 throw new ApiException(HttpStatus.CONFLICT, "A mesa está cheia.");
             }
             partida.adicionarJogador(idJogador);
+
+            // Padrão Observer: avisa quem estiver "ouvindo" a mesa
+            notificador.notificar(new EventoPartida(EventoPartida.JOGADOR_ENTROU, partida, idJogador));
+            if (partida.estaCheia()) {
+                notificador.notificar(new EventoPartida(EventoPartida.MESA_LOTADA, partida, idJogador));
+            }
         }
         return partida;
     }
