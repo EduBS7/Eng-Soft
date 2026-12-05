@@ -1,5 +1,7 @@
 package com.poker.fachada;
 
+import com.poker.jogador.Jogador;
+import com.poker.jogador.JogadorService;
 import com.poker.partida.ParticipacaoService;
 import com.poker.partida.Partida;
 import com.poker.partida.PartidaService;
@@ -16,12 +18,20 @@ import java.util.List;
 @Component
 public class PokerFacade {
 
+    private final JogadorService jogadorService;
     private final PartidaService partidaService;
     private final ParticipacaoService participacaoService;
 
-    public PokerFacade(PartidaService partidaService, ParticipacaoService participacaoService) {
+    public PokerFacade(JogadorService jogadorService, PartidaService partidaService,
+                       ParticipacaoService participacaoService) {
+        this.jogadorService = jogadorService;
         this.partidaService = partidaService;
         this.participacaoService = participacaoService;
+    }
+
+    /** US01 – cadastro de jogadores. */
+    public Jogador cadastrarJogador(String nome, String email, String senha) {
+        return jogadorService.cadastrar(nome, email, senha);
     }
 
     /** Endpoint de apoio: criar mesa. */
