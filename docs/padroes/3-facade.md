@@ -8,13 +8,15 @@ Uma classe que serve de "porta de entrada" para um sistema. Quem usa só fala co
 
 ## Onde usamos
 
-Na `PokerFacade`. Os controllers recebem só a fachada e nenhum service:
+Na `PokerFacade`. Os controllers de partida recebem só a fachada e nenhum service:
 
 ```
-Controllers ──► PokerFacade ──┬─► PartidaService
-  (HTTP)                      ├─► ParticipacaoService ──► RodadaService ──► DistribuidorDeCartas
-                              └─► (demais serviços entram conforme forem sendo integrados)
+PartidaController ──────────┐
+ParticipacaoController ─────┼──► PokerFacade ──┬─► PartidaService
+InicioPartidaController ────┘                  └─► ParticipacaoService ──► RodadaService ──► DistribuidorDeCartas
 ```
+
+À medida que os controllers de jogador (cadastro) e de rodada (mão e apuração) forem integrados, eles também passam a falar só com a fachada, que ganha os métodos correspondentes.
 
 ## Por que escolhemos esse padrão
 
@@ -26,3 +28,6 @@ Controllers ──► PokerFacade ──┬─► PartidaService
 ## Testes
 
 - `PokerFacadeTest`: confere que cada ação da fachada é repassada ao service certo.
+- `InicioPartidaControllerTest`: confere que o endpoint de iniciar chama a fachada e monta a resposta.
+- `ArquiteturaFachadaTest`: confere que todos os controllers recebem só a `PokerFacade`. Se alguém colocar um service direto num controller, esse teste falha.
+- Os testes de endpoint já existentes (`ParticipacaoControllerTest`, `PartidaControllerTest`) continuam valendo, porque as URLs e as respostas não mudaram.
