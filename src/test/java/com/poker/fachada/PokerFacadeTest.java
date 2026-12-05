@@ -1,5 +1,7 @@
 package com.poker.fachada;
 
+import com.poker.jogador.Jogador;
+import com.poker.jogador.JogadorService;
 import com.poker.partida.ParticipacaoService;
 import com.poker.partida.Partida;
 import com.poker.partida.PartidaService;
@@ -16,15 +18,17 @@ import static org.mockito.Mockito.when;
 /** A fachada só repassa cada ação para o serviço certo. Os serviços são testados nos testes deles. */
 class PokerFacadeTest {
 
+    private JogadorService jogadorService;
     private PartidaService partidaService;
     private ParticipacaoService participacaoService;
     private PokerFacade fachada;
 
     @BeforeEach
     void preparar() {
+        jogadorService = mock(JogadorService.class);
         partidaService = mock(PartidaService.class);
         participacaoService = mock(ParticipacaoService.class);
-        fachada = new PokerFacade(partidaService, participacaoService);
+        fachada = new PokerFacade(jogadorService, partidaService, participacaoService);
     }
 
     @Test
@@ -60,5 +64,14 @@ class PokerFacadeTest {
 
         assertSame(mesa, fachada.iniciarPartida(1L, 1L));
         verify(participacaoService).iniciar(1L, 1L);
+    }
+
+    @Test
+    void cadastrarJogadorUsaOJogadorService() {
+        Jogador ana = new Jogador(1L, "Ana", "ana@email.com", "hash");
+        when(jogadorService.cadastrar("Ana", "ana@email.com", "senhaForte1")).thenReturn(ana);
+
+        assertSame(ana, fachada.cadastrarJogador("Ana", "ana@email.com", "senhaForte1"));
+        verify(jogadorService).cadastrar("Ana", "ana@email.com", "senhaForte1");
     }
 }
