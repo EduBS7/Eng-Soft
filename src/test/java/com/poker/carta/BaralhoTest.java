@@ -2,63 +2,75 @@ package com.poker.carta;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class BaralhoTest {
 
     @Test
-    void temAs52CartasSemRepetir() {
+    void baralhoNovoTem52CartasDistintas() {
         Baralho baralho = new Baralho();
         Set<Carta> cartas = new HashSet<>();
 
-        for (int i = 0; i < 52; i++) {
+        while (baralho.restantes() > 0) {
             cartas.add(baralho.comprar());
         }
 
-        assertEquals(52, cartas.size());
-        assertEquals(0, baralho.restantes());
+        assertThat(cartas).hasSize(Baralho.TOTAL_CARTAS);
     }
 
     @Test
-    void comprarDiminuiOBaralho() {
+    void comprarReduzAQuantidadeRestante() {
         Baralho baralho = new Baralho();
+
         baralho.comprar();
-        assertEquals(51, baralho.restantes());
+
+        assertThat(baralho.restantes()).isEqualTo(51);
     }
 
     @Test
-    void baralhoVazioDaErro() {
+    void comprarDeBaralhoVazio_lancaExcecao() {
         Baralho baralho = new Baralho();
-        for (int i = 0; i < 52; i++) {
+        for (int i = 0; i < Baralho.TOTAL_CARTAS; i++) {
             baralho.comprar();
         }
-        assertThrows(IllegalStateException.class, baralho::comprar);
+
+        assertThatThrownBy(baralho::comprar).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void mesmaSementeDaMesmaOrdemESementesDiferentesEmbaralhamDiferente() {
-        assertEquals(new Baralho(new Random(7)).comprar(), new Baralho(new Random(7)).comprar());
+    void mesmaSemente_geraMesmaOrdem() {
+        List<Carta> a = sequencia(new Baralho(new Random(42)));
+        List<Carta> b = sequencia(new Baralho(new Random(42)));
 
-        String ordem1 = "";
-        String ordem2 = "";
-        Baralho b1 = new Baralho(new Random(1));
-        Baralho b2 = new Baralho(new Random(2));
-        for (int i = 0; i < 10; i++) {
-            ordem1 += b1.comprar();
-            ordem2 += b2.comprar();
+        assertThat(a).isEqualTo(b);
+    }
+
+    @Test
+    void sementesDiferentes_geramOrdensDiferentes() {
+        List<Carta> a = sequencia(new Baralho(new Random(1)));
+        List<Carta> b = sequencia(new Baralho(new Random(2)));
+
+        assertThat(a).isNotEqualTo(b);
+    }
+
+    @Test
+    void descricaoDaCartaUsaValorENaipe() {
+        assertThat(new Carta(Valor.AS, Naipe.ESPADAS).descricao()).isEqualTo("A\u2660");
+        assertThat(new Carta(Valor.DEZ, Naipe.COPAS).descricao()).isEqualTo("10\u2665");
+    }
+
+    private List<Carta> sequencia(Baralho baralho) {
+        List<Carta> cartas = new ArrayList<>();
+        while (baralho.restantes() > 0) {
+            cartas.add(baralho.comprar());
         }
-        assertNotEquals(ordem1, ordem2);
-    }
-
-    @Test
-    void cartaApareceComoTexto() {
-        assertEquals("A♠", new Carta(Valor.AS, Naipe.ESPADAS).toString());
-        assertEquals("10♥", new Carta(Valor.DEZ, Naipe.COPAS).toString());
+        return cartas;
     }
 }

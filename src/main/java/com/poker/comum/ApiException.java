@@ -3,7 +3,8 @@ package com.poker.comum;
 import org.springframework.http.HttpStatus;
 
 /**
- * Erro de negócio que vira uma resposta HTTP com o status informado.
+ * Erro que a gente lança quando alguma regra do jogo não é cumprida.
+ * Ele já carrega o código HTTP que vai voltar para quem chamou a API (400, 403, 404, 409...).
  */
 public class ApiException extends RuntimeException {
 

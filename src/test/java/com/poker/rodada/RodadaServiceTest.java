@@ -8,6 +8,7 @@ import com.poker.partida.Partida;
 import com.poker.partida.PartidaRepository;
 import com.poker.partida.PartidaService;
 import com.poker.partida.StatusPartida;
+import com.poker.partida.ParticipacaoService;
 import com.poker.partida.evento.NotificadorDePartida;
 import com.poker.pontuacao.ResultadoRodada;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,14 +34,17 @@ class RodadaServiceTest {
     void preparar() {
         JogadorService jogadores = new JogadorService(new JogadorRepository());
         PartidaService partidas =
-                new PartidaService(new PartidaRepository(), jogadores, new NotificadorDePartida(List.of()));
-        service = new RodadaService(partidas);
+                new PartidaService(new PartidaRepository(), jogadores);
+        service = new RodadaService(new DistribuidorDeCartas(), partidas);
 
         ana = jogadores.cadastrar("Ana", "ana@email.com", "senhaForte1").id();
         bruno = jogadores.cadastrar("Bruno", "bruno@email.com", "senhaForte1").id();
         carla = jogadores.cadastrar("Carla", "carla@email.com", "senhaForte1").id();
         mesa = partidas.criar(ana, "Mesa", 4);
-        partidas.entrar(mesa.getId(), bruno);
+        NotificadorDePartida notificador = new NotificadorDePartida(List.of());
+        ParticipacaoService participacao =
+                new ParticipacaoService(partidas, jogadores, service, notificador);
+        participacao.entrar(mesa.getId(), bruno);
     }
 
     /** Começa a partida com cartas escolhidas: Ana tem par de ases, Bruno não forma nada. */

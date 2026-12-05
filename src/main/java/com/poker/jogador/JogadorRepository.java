@@ -2,32 +2,37 @@ package com.poker.jogador;
 
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Repositório em memória. Mais adiante pode ser trocado por JPA/banco de dados
- * sem alterar o restante da aplicação.
+ * Guarda os jogadores na memória (num Map). Quando a aplicação reinicia, os dados somem.
+ * Mais pra frente dá pra trocar por um banco de dados sem mexer no resto.
  */
 @Repository
 public class JogadorRepository {
 
-    private final Map<Long, Jogador> jogadores = new ConcurrentHashMap<>();
-    private final AtomicLong sequencia = new AtomicLong();
+    private final Map<Long, Jogador> jogadores = new HashMap<>();
+    private long ultimoId = 0;
 
-    public Jogador criar(String nome, String email, String senhaHash) {
-        Jogador jogador = new Jogador(sequencia.incrementAndGet(), nome, email, senhaHash);
-        jogadores.put(jogador.id(), jogador);
+    public synchronized Jogador salvar(String nome, String email, String senhaHash) {
+        ultimoId++;
+        Jogador jogador = new Jogador(ultimoId, nome, email, senhaHash);
+        jogadores.put(ultimoId, jogador);
         return jogador;
     }
 
-    public Optional<Jogador> buscarPorId(Long id) {
-        return Optional.ofNullable(jogadores.get(id));
+    /** Devolve o jogador ou null se não existir. */
+    public synchronized Jogador buscar(Long id) {
+        return jogadores.get(id);
     }
 
-    public boolean existePorEmail(String email) {
-        return jogadores.values().stream().anyMatch(j -> j.email().equals(email));
+    public synchronized boolean emailJaExiste(String email) {
+        for (Jogador jogador : jogadores.values()) {
+            if (jogador.email().equals(email)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

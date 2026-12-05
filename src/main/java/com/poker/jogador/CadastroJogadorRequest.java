@@ -4,9 +4,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/** O JSON que chega no POST /poker/cadastro. */
 public record CadastroJogadorRequest(
         @NotBlank(message = "o nome é obrigatório")
-        @Size(max = 100, message = "o nome deve ter no máximo 100 caracteres")
         String nome,
 
         @NotBlank(message = "o e-mail é obrigatório")

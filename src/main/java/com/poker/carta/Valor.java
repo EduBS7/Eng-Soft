@@ -1,16 +1,13 @@
 package com.poker.carta;
 
-/** Os valores das cartas, do menor (2) para o maior (Ás). */
 public enum Valor {
-    DOIS("2", 2), TRES("3", 3), QUATRO("4", 4), CINCO("5", 5), SEIS("6", 6), SETE("7", 7),
-    OITO("8", 8), NOVE("9", 9), DEZ("10", 10), VALETE("J", 11), DAMA("Q", 12), REI("K", 13), AS("A", 14);
+    DOIS("2"), TRES("3"), QUATRO("4"), CINCO("5"), SEIS("6"), SETE("7"), OITO("8"),
+    NOVE("9"), DEZ("10"), VALETE("J"), DAMA("Q"), REI("K"), AS("A");
 
     private final String simbolo;
-    private final int peso; // usado pra comparar as cartas
 
-    Valor(String simbolo, int peso) {
+    Valor(String simbolo) {
         this.simbolo = simbolo;
-        this.peso = peso;
     }
 
     public String getSimbolo() {
@@ -18,6 +15,20 @@ public enum Valor {
     }
 
     public int getPeso() {
-        return peso;
+        return switch (this) {
+            case DOIS -> 2;
+            case TRES -> 3;
+            case QUATRO -> 4;
+            case CINCO -> 5;
+            case SEIS -> 6;
+            case SETE -> 7;
+            case OITO -> 8;
+            case NOVE -> 9;
+            case DEZ -> 10;
+            case VALETE -> 11;
+            case DAMA -> 12;
+            case REI -> 13;
+            case AS -> 14;
+        };
     }
 }

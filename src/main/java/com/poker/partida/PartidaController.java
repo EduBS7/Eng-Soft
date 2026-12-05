@@ -1,5 +1,6 @@
 package com.poker.partida;
 
+import com.poker.fachada.PokerFacade;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,10 +16,10 @@ import java.util.List;
 @RequestMapping("/poker")
 public class PartidaController {
 
-    private final PartidaService partidaService;
+    private final PokerFacade fachada;
 
-    public PartidaController(PartidaService partidaService) {
-        this.partidaService = partidaService;
+    public PartidaController(PokerFacade fachada) {
+        this.fachada = fachada;
     }
 
     /**
@@ -27,14 +28,14 @@ public class PartidaController {
      */
     @PostMapping("/partidas")
     public ResponseEntity<CriarPartidaResponse> criar(@Valid @RequestBody CriarPartidaRequest requisicao) {
-        Partida partida = partidaService.criar(requisicao.idJogador(), requisicao.nome(), requisicao.maxJogadores());
+        Partida partida = fachada.criarPartida(requisicao.idJogador(), requisicao.nome(), requisicao.maxJogadores());
         return ResponseEntity.status(HttpStatus.CREATED).body(new CriarPartidaResponse(partida.getId()));
     }
 
     /** US09 – Consulta de partidas disponíveis. */
     @GetMapping("/partidasAbertas")
     public List<PartidaResumoResponse> listarAbertas() {
-        return partidaService.listarAbertas().stream()
+        return fachada.listarPartidasAbertas().stream()
                 .map(PartidaResumoResponse::de)
                 .toList();
     }

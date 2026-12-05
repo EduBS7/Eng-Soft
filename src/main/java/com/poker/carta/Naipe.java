@@ -1,10 +1,10 @@
 package com.poker.carta;
 
 public enum Naipe {
-    PAUS("♣"),
-    OUROS("♦"),
-    COPAS("♥"),
-    ESPADAS("♠");
+    PAUS("\u2663"),
+    OUROS("\u2666"),
+    COPAS("\u2665"),
+    ESPADAS("\u2660");
 
     private final String simbolo;
 

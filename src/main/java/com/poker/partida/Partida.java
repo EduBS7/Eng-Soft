@@ -89,4 +89,8 @@ public class Partida {
         this.rodadaAtual = primeiraRodada;
         this.status = StatusPartida.EM_ANDAMENTO;
     }
+
+    public void finalizar() {
+        this.status = StatusPartida.FINALIZADA;
+    }
 }

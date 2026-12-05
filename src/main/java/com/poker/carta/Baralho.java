@@ -1,36 +1,45 @@
 package com.poker.carta;
 
 import java.security.SecureRandom;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 
-/** Baralho com as 52 cartas, já embaralhado quando é criado. */
+/**
+ * Baralho inglês de 52 cartas, embaralhado na criação.
+ * Não é thread-safe: quem usa deve garantir acesso exclusivo (a Partida faz isso).
+ */
 public class Baralho {
 
-    private final List<Carta> cartas = new ArrayList<>();
+    public static final int TOTAL_CARTAS = 52;
 
+    private final Deque<Carta> cartas;
+
+    /** Usa SecureRandom, adequado para jogo valendo "dinheiro". */
     public Baralho() {
-        this(new SecureRandom()); // SecureRandom é mais difícil de prever que o Random comum
+        this(new SecureRandom());
     }
 
-    /** Nos testes dá pra passar um Random com semente fixa pra ter sempre a mesma ordem. */
+    /** Permite informar o Random (útil em testes, com semente fixa). */
     public Baralho(Random random) {
+        List<Carta> todas = new ArrayList<>(TOTAL_CARTAS);
         for (Naipe naipe : Naipe.values()) {
             for (Valor valor : Valor.values()) {
-                cartas.add(new Carta(valor, naipe));
+                todas.add(new Carta(valor, naipe));
             }
         }
-        Collections.shuffle(cartas, random);
+        Collections.shuffle(todas, random);
+        this.cartas = new ArrayDeque<>(todas);
     }
 
-    /** Tira a carta de cima do baralho. */
     public Carta comprar() {
         if (cartas.isEmpty()) {
-            throw new IllegalStateException("O baralho acabou.");
+            throw new IllegalStateException("O baralho está vazio.");
         }
-        return cartas.remove(cartas.size() - 1);
+        return cartas.pop();
     }
 
     public int restantes() {
