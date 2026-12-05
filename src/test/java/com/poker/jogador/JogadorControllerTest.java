@@ -1,30 +1,69 @@
 package com.poker.jogador;
 
-import com.poker.CenarioDeTeste;
-import com.poker.comum.ApiException;
+import com.poker.ApiTestHelper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Testa o POST /poker/cadastro (US01) passando pela fachada e pelas validações. */
+@SpringBootTest
+@AutoConfigureMockMvc
 class JogadorControllerTest {
 
-    private final CenarioDeTeste cenario = new CenarioDeTeste();
-    private final JogadorController controller = new JogadorController(cenario.fachada);
+    @Autowired
+    private MockMvc mockMvc;
 
-    @Test
-    void cadastroDevolveOIdDoJogador() {
-        JogadorController.JogadorCriado resposta =
-                controller.cadastrar(new CadastroJogadorRequest("Ana", "ana@email.com", "senhaForte1"));
+    private String emailNovo() {
+        return "jogador-" + UUID.randomUUID() + "@teste.com";
+    }
 
-        assertEquals(1L, resposta.id());
+    private String corpo(String nome, String email, String senha) {
+        return "{\"nome\":\"" + nome + "\",\"email\":\"" + email + "\",\"senha\":\"" + senha + "\"}";
     }
 
     @Test
-    void cadastroComEmailRepetidoDaErro() {
-        controller.cadastrar(new CadastroJogadorRequest("Ana", "ana@email.com", "senhaForte1"));
+    void cadastroDevolve201ComOId() throws Exception {
+        mockMvc.perform(post("/poker/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("Ana", emailNovo(), "senhaForte1")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber());
+    }
 
-        assertThrows(ApiException.class,
-                () -> controller.cadastrar(new CadastroJogadorRequest("Ana", "ana@email.com", "senhaForte1")));
+    @Test
+    void emailRepetidoDevolve409() throws Exception {
+        String email = emailNovo();
+        mockMvc.perform(post("/poker/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("Ana", email, "senhaForte1")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/poker/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("Ana", email, "senhaForte1")))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void senhaFacilDevolve400() throws Exception {
+        mockMvc.perform(post("/poker/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("Ana", emailNovo(), "123456")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem", containsString("fácil")));
+    }
+
+    @Test
+    void emailInvalidoDevolve400() throws Exception {
+        mockMvc.perform(post("/poker/cadastro").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("Ana", "isso-nao-e-email", "senhaForte1")))
+                .andExpect(status().isBadRequest());
     }
 }
