@@ -28,7 +28,7 @@ public class ParticipacaoService {
     /** US10 – Entrada em uma partida. */
     public Partida entrar(Long idPartida, Long idJogador) {
         Partida partida = partidaService.buscarPorId(idPartida);   // 404
-        jogadorService.buscarPorId(idJogador);                     // 404
+        jogadorService.buscar(idJogador);                     // 404
 
         // Verificar e adicionar precisam ser atômicos, senão duas pessoas ocupam a última vaga.
         synchronized (partida) {

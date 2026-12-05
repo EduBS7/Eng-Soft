@@ -20,7 +20,7 @@ public class PartidaService {
 
     /** Cria a mesa; o criador já entra como primeiro jogador e é o único que pode iniciá-la. */
     public Partida criar(Long idCriador, String nome, Integer maxJogadores) {
-        jogadorService.buscarPorId(idCriador); // 404 se o jogador não existe
+        jogadorService.buscar(idCriador); // 404 se o jogador não existe
 
         int max = maxJogadores == null ? Partida.MAX_JOGADORES_PADRAO : maxJogadores;
         if (max < Partida.MIN_JOGADORES || max > Partida.MAX_JOGADORES_LIMITE) {
