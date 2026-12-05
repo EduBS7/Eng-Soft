@@ -1,0 +1,64 @@
+package com.poker.fachada;
+
+import com.poker.partida.ParticipacaoService;
+import com.poker.partida.Partida;
+import com.poker.partida.PartidaService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** A fachada só repassa cada ação para o serviço certo. Os serviços são testados nos testes deles. */
+class PokerFacadeTest {
+
+    private PartidaService partidaService;
+    private ParticipacaoService participacaoService;
+    private PokerFacade fachada;
+
+    @BeforeEach
+    void preparar() {
+        partidaService = mock(PartidaService.class);
+        participacaoService = mock(ParticipacaoService.class);
+        fachada = new PokerFacade(partidaService, participacaoService);
+    }
+
+    @Test
+    void criarPartidaUsaOPartidaService() {
+        Partida mesa = new Partida(1L, "Mesa", 1L, 4);
+        when(partidaService.criar(1L, "Mesa", 4)).thenReturn(mesa);
+
+        assertSame(mesa, fachada.criarPartida(1L, "Mesa", 4));
+        verify(partidaService).criar(1L, "Mesa", 4);
+    }
+
+    @Test
+    void listarPartidasAbertasUsaOPartidaService() {
+        List<Partida> abertas = List.of(new Partida(1L, "Mesa", 1L, 4));
+        when(partidaService.listarAbertas()).thenReturn(abertas);
+
+        assertSame(abertas, fachada.listarPartidasAbertas());
+    }
+
+    @Test
+    void entrarNaPartidaUsaOParticipacaoService() {
+        Partida mesa = new Partida(1L, "Mesa", 1L, 4);
+        when(participacaoService.entrar(1L, 2L)).thenReturn(mesa);
+
+        assertSame(mesa, fachada.entrarNaPartida(1L, 2L));
+        verify(participacaoService).entrar(1L, 2L);
+    }
+
+    @Test
+    void iniciarPartidaUsaOParticipacaoService() {
+        Partida mesa = new Partida(1L, "Mesa", 1L, 4);
+        when(participacaoService.iniciar(1L, 1L)).thenReturn(mesa);
+
+        assertSame(mesa, fachada.iniciarPartida(1L, 1L));
+        verify(participacaoService).iniciar(1L, 1L);
+    }
+}
