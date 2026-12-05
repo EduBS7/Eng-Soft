@@ -33,7 +33,7 @@ class ParticipacaoServiceObserverTest {
         // Observador de teste: só guarda os eventos numa lista
         NotificadorDePartida notificador = new NotificadorDePartida(List.of(eventos::add));
         participacaoService = new ParticipacaoService(partidaService, jogadorService,
-                new RodadaService(new DistribuidorDeCartas()), notificador);
+                new RodadaService(new DistribuidorDeCartas(), partidaService), notificador);
 
         ana = jogadorService.cadastrar("Ana", "ana@email.com", "senha123").id();
         bruno = jogadorService.cadastrar("Bruno", "bruno@email.com", "senha123").id();

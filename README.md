@@ -10,7 +10,7 @@ Por enquanto os dados ficam só na memória, então quando a aplicação reinici
 | **Eduardo** | Criação do projeto e cadastro de jogadores | US01 – Cadastro de jogadores, com **Chain of Responsibility** |
 | **Willian** | Criar mesa e listar mesas abertas (US09) | US10 – Entrar em uma partida, com **Observer** |
 | **João** | Cartas, baralho e distribuição (US13) | US12 – Iniciar a partida, com **Facade** |
-| **Carlos** | Entrar na partida e iniciar a partida (US10 e US12) | Apuração da rodada, com **Strategy** (em andamento) |
+| **Carlos** | Entrar na partida e iniciar a partida (US10 e US12) | Apuração da rodada, com **Strategy** — concluída |
 
 ## Como rodar
 
@@ -30,6 +30,8 @@ mvn test              # roda os testes
 | US09 | `GET /poker/partidasAbertas` | Lista as mesas que ainda não começaram e têm lugar |
 | US10 | `POST /poker/{idPartida}/entrar?idJogador=` | Coloca o jogador na mesa |
 | US12 + US13 | `POST /poker/{idPartida}/iniciar?idJogador=` | Quem criou a mesa começa o jogo, e as cartas são distribuídas (2 para cada jogador) |
+| US13 | `GET /poker/{idPartida}/minhaMao?idJogador=` | Mostra as 2 cartas do jogador |
+| US13 | `POST /poker/{idPartida}/apurar?idJogador=` | Apura a melhor mão e informa os vencedores |
 
 ### Exemplo de uma partida
 
@@ -100,9 +102,11 @@ ParticipacaoService.entrar() ──► NotificadorDePartida ──┬─► LogD
 
 **Testes:** `NotificadorDePartidaTest`, `HistoricoDePartidaObserverTest`, `EventoPartidaTest` e `ParticipacaoServiceObserverTest`.
 
-### Strategy – Carlos (em andamento)
+### Strategy – Carlos
 
-Vai ser usado para contar os pontos da rodada e dizer quem ganhou, com uma estratégia para cada tipo de mão (par, trinca, flush etc.).
+**Onde está:** `pontuacao/`
+
+A apuração usa uma estratégia separada para cada tipo de mão. `ApuradorDeRodada` testa as mãos da mais forte para a mais fraca e informa o placar e os vencedores.
 
 ## Pastas
 

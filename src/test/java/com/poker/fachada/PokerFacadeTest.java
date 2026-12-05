@@ -5,6 +5,7 @@ import com.poker.jogador.JogadorService;
 import com.poker.partida.ParticipacaoService;
 import com.poker.partida.Partida;
 import com.poker.partida.PartidaService;
+import com.poker.rodada.RodadaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,7 @@ class PokerFacadeTest {
     private JogadorService jogadorService;
     private PartidaService partidaService;
     private ParticipacaoService participacaoService;
+    private RodadaService rodadaService;
     private PokerFacade fachada;
 
     @BeforeEach
@@ -28,7 +30,8 @@ class PokerFacadeTest {
         jogadorService = mock(JogadorService.class);
         partidaService = mock(PartidaService.class);
         participacaoService = mock(ParticipacaoService.class);
-        fachada = new PokerFacade(jogadorService, partidaService, participacaoService);
+        rodadaService = mock(RodadaService.class);
+        fachada = new PokerFacade(jogadorService, partidaService, participacaoService, rodadaService);
     }
 
     @Test

@@ -5,6 +5,10 @@ import com.poker.jogador.JogadorService;
 import com.poker.partida.ParticipacaoService;
 import com.poker.partida.Partida;
 import com.poker.partida.PartidaService;
+import com.poker.carta.Carta;
+import com.poker.pontuacao.ResultadoRodada;
+import com.poker.rodada.RodadaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -21,12 +25,15 @@ public class PokerFacade {
     private final JogadorService jogadorService;
     private final PartidaService partidaService;
     private final ParticipacaoService participacaoService;
+    private final RodadaService rodadaService;
 
+    @Autowired
     public PokerFacade(JogadorService jogadorService, PartidaService partidaService,
-                       ParticipacaoService participacaoService) {
+                       ParticipacaoService participacaoService, RodadaService rodadaService) {
         this.jogadorService = jogadorService;
         this.partidaService = partidaService;
         this.participacaoService = participacaoService;
+        this.rodadaService = rodadaService;
     }
 
     /** US01 – cadastro de jogadores. */
@@ -52,5 +59,13 @@ public class PokerFacade {
     /** US12 (+ US13) – confere as regras, embaralha, distribui as cartas e muda o status. */
     public Partida iniciarPartida(Long idPartida, Long idJogador) {
         return participacaoService.iniciar(idPartida, idJogador);
+    }
+
+    public List<Carta> verMinhaMao(Long idPartida, Long idJogador) {
+        return rodadaService.minhaMao(idPartida, idJogador);
+    }
+
+    public ResultadoRodada apurarRodada(Long idPartida, Long idJogador) {
+        return rodadaService.apurar(idPartida, idJogador);
     }
 }

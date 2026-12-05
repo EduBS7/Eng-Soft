@@ -36,7 +36,7 @@ class DistribuidorDeCartasTest {
             todas.addAll(rodada.getMao(id));
         }
         assertThat(todas).hasSize(20);
-        assertThat(rodada.getCartasRestantesNoBaralho()).isEqualTo(32);
+        assertThat(rodada.getCartasRestantesNoBaralho()).isEqualTo(27);
     }
 
     @Test

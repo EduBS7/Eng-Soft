@@ -13,4 +13,22 @@ public enum Valor {
     public String getSimbolo() {
         return simbolo;
     }
+
+    public int getPeso() {
+        return switch (this) {
+            case DOIS -> 2;
+            case TRES -> 3;
+            case QUATRO -> 4;
+            case CINCO -> 5;
+            case SEIS -> 6;
+            case SETE -> 7;
+            case OITO -> 8;
+            case NOVE -> 9;
+            case DEZ -> 10;
+            case VALETE -> 11;
+            case DAMA -> 12;
+            case REI -> 13;
+            case AS -> 14;
+        };
+    }
 }
